@@ -85,12 +85,19 @@ Usage:
 `)
 }
 
+func flagExitCode(err error) int {
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	return 2
+}
+
 func runConnections(args []string) int {
 	fs := flag.NewFlagSet("connections", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	asJSON := fs.Bool("json", false, "Emit JSON output.")
 	if err := fs.Parse(args); err != nil {
-		return 2
+		return flagExitCode(err)
 	}
 
 	tunnels, err := getConnections()
@@ -117,7 +124,7 @@ func runStatus(args []string) int {
 	connectionArg := fs.String("connection", "", "VPN connection name, e.g. prod/int.")
 	asJSON := fs.Bool("json", false, "Emit JSON output.")
 	if err := fs.Parse(args); err != nil {
-		return 2
+		return flagExitCode(err)
 	}
 
 	tunnels, err := getConnections()
@@ -166,7 +173,7 @@ func runConnect(args []string) int {
 	timeoutSec := fs.Float64("timeout", 20, "Wait timeout in seconds.")
 	intervalSec := fs.Float64("interval", 1, "Polling interval in seconds.")
 	if err := fs.Parse(args); err != nil {
-		return 2
+		return flagExitCode(err)
 	}
 
 	if err := ensureFortiClientRunning(5 * time.Second); err != nil {
@@ -232,7 +239,7 @@ func runDisconnect(args []string) int {
 	timeoutSec := fs.Float64("timeout", 10, "Wait timeout in seconds.")
 	intervalSec := fs.Float64("interval", 1, "Polling interval in seconds.")
 	if err := fs.Parse(args); err != nil {
-		return 2
+		return flagExitCode(err)
 	}
 
 	state, err := getTunnelState()
@@ -288,7 +295,7 @@ func runWatch(args []string) int {
 	timeoutSec := fs.Float64("timeout", 20, "Reconnect wait timeout in seconds.")
 	intervalSec := fs.Float64("interval", 5, "Polling interval in seconds.")
 	if err := fs.Parse(args); err != nil {
-		return 2
+		return flagExitCode(err)
 	}
 
 	tunnels, err := getConnections()
